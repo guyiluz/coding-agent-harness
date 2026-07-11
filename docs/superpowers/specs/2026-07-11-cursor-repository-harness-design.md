@@ -36,6 +36,7 @@ harnes-Repo/
 │   │   │   ├── reviewer.md       # readonly: true
 │   │   │   ├── validator.md      # readonly: true
 │   │   │   └── doc-gardener.md   # is_background: true
+│   │   ├── .cursorignore         # template — block noise dirs, speed retrieval (installed to target root)
 │   │   └── commands/
 │   │       ├── intake.md         # /intake — classify + create story packet
 │   │       ├── plan.md           # /plan — execution plan for high-risk story
@@ -112,6 +113,7 @@ Frontmatter: `alwaysApply: true`. Target ~80 lines. The constitution. Enforces:
 4. **Proof gate.** No completion claims without a validation report per `docs/TEST_MATRIX.md`, from `docs/templates/validation-report.md`.
 5. **Decision capture.** Any architectural tradeoff or durable choice gets a `docs/decisions/` entry (template: `docs/templates/decision.md`).
 6. **Doc sync.** A change that alters behavior must update the affected docs in the same change.
+7. **No auto-merge.** Agents deliver work as branches/PRs only; a human is the final merge arbiter.
 
 Supporting scoped rules:
 - `docs-discipline.mdc` (`globs: docs/**`) — cross-linking requirements, freshness expectations, no orphan docs, decisions immutable once accepted.
@@ -126,8 +128,8 @@ Cursor subagent format (verified against Cursor docs): markdown + YAML frontmatt
 | `intake-planner` | defaults | Classifies work per FEATURE_INTAKE.md, writes story packet from template, produces execution plan for high-risk work. Never edits application code. |
 | `executor` | defaults | Implements exactly what the story packet specifies. Follows ARCHITECTURE.md boundaries. Requests reviewer when done. |
 | `reviewer` | `readonly: true` | Adversarial critic. Reviews diff against harness rules + story acceptance criteria. Emits explicit APPROVED / REJECTED verdict with reasons. |
-| `validator` | `readonly: true` | Executes TEST_MATRIX.md commands, records raw outputs, writes validation report. Evidence only — no interpretation of untested behavior as passing. |
-| `doc-gardener` | `is_background: true` | Scans docs vs actual code behavior, flags stale/contradicting docs, proposes fix-up edits. |
+| `validator` | `readonly: true` | Executes TEST_MATRIX.md commands, records raw outputs, writes validation report. Evidence only — no interpretation of untested behavior as passing. If a required command is missing/undefined in TOOL_REGISTRY.md, emits explicit FLAGGED status — never fabricates a pass. |
+| `doc-gardener` | `is_background: true` | Scans docs vs actual code behavior, flags stale/contradicting docs, proposes fix-up edits. Also sweeps for code drift vs the golden principles in IMPROVEMENT_PROTOCOL.md (duplicated helpers, boundary violations) and files findings to HARNESS_BACKLOG.md. |
 
 **Workflow loop:** `/intake` → intake-planner classifies + packets → executor implements → reviewer critiques → loop until APPROVED → validator produces report → done. Maps to the Executor/Validator/Critic separation pattern: execution, verification, and approval are separate contexts so silent hallucinations surface as explicit REJECTED/FAILED states.
 
@@ -178,6 +180,15 @@ If the target repo already has a `CLAUDE.md`, the installer never replaces it wh
 - No `CLAUDE.md` at all → install ours whole (markers included, so future updates work).
 
 Same marker strategy applies to `AGENTS.md` if the target already has one — harness section is append/update-in-place, user content preserved.
+
+## Deferred to v2 — Mechanical Enforcement
+
+Both source articles stress that prompt-level gates drift; hard constraints belong in CI/hooks, not natural language. v1 ships prompt-level gates only (Approach A, user decision). v2 scope:
+
+- `scripts/harness-check.sh` — validates docs cross-links, manifest freshness, story packet exists for branch, validation report present before PR.
+- CI workflow template target repos can adopt (runs harness-check as merge gate).
+- Custom lint error messages that inject remediation instructions into agent context.
+- Recurring scheduled doc-gardening / drift-sweep automation.
 
 ## Build Order
 
