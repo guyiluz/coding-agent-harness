@@ -8,7 +8,7 @@
 
 An installable, Cursor-native repository harness modeled on `hoangnb24/repository-harness` and the OpenAI "Harness engineering" article. Turns any repo into an agent-ready workspace: Cursor subagents for each workflow phase, one strict alwaysApply rule binding the workflow, and a full docs knowledge base with progressive disclosure.
 
-This repo (`harnes-Repo`) is the template + installer. Target projects install via script.
+This repo (`coding-agent-harness`) is the template + installer. Target projects install via script.
 
 **Update (same session):** also support Claude Code. Installer takes a flag selecting which tool adapter to install (Cursor, Claude Code, or both). Shared core (docs/ + AGENTS.md) is tool-agnostic; only the adapter layer differs.
 
@@ -21,7 +21,7 @@ This repo (`harnes-Repo`) is the template + installer. Target projects install v
 ## Repo Layout
 
 ```
-harnes-Repo/
+coding-agent-harness/
 ├── AGENTS.md                     # thin shim, table of contents (~100 lines max)
 ├── README.md                     # what/why/install (template repo readme, not installed)
 ├── adapters/
