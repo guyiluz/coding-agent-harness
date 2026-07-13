@@ -1,0 +1,16 @@
+---
+description: Story packet structure and lifecycle for files under docs/stories/
+globs: docs/stories/**
+---
+
+# Story Rules
+
+- IDs `US-NNN`, sequential, never reused. Epics `ENN-kebab-title/`.
+- Packets come from templates: `docs/templates/story.md` (normal),
+  `docs/templates/high-risk-story/` 4-file packet (high-risk).
+- Acceptance criteria must be testable: "Given/when/then" with observable results.
+- Status transitions: draft → ready → in-progress → in-review → validated → done.
+  Only a PASS validation report moves a story to validated.
+- Every criterion maps to a proof row (command + expected evidence) before
+  implementation starts.
+- Backlog lines: `- US-NNN — title — risk class — one-line intent`.

@@ -1,0 +1,15 @@
+---
+description: Documentation discipline for files under docs/
+globs: docs/**
+---
+
+# Docs Discipline
+
+- Every doc must be reachable by relative link from `docs/README.md` — add new docs to
+  the index in the same change. No orphan docs.
+- Links are relative paths; verify they resolve before committing.
+- Accepted decisions are immutable: supersede with a new numbered decision, never edit.
+- No dead references: paths/commands mentioned must exist in the repo.
+- Keep docs lean — move detail down (deeper file), not up (index bloat). `AGENTS.md`
+  stays ≤100 lines.
+- Date-stamp records (decisions, backlog entries, reports) with absolute dates.
