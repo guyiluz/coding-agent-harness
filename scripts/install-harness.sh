@@ -90,11 +90,15 @@ $MARK_END"
     case "$MODE" in
       merge) echo "skipped    ${dest#$TARGET/} (harness block present)";;
       override|default)
-        awk -v b="$MARK_BEGIN" -v e="$MARK_END" -v blk="$block" '
-          $0==b {inblk=1; print blk; next}
+        local blockfile
+        blockfile="$(mktemp "${TMPDIR:-/tmp}/harness-block.XXXXXX")"
+        printf '%s\n' "$block" > "$blockfile"
+        awk -v b="$MARK_BEGIN" -v e="$MARK_END" -v bf="$blockfile" '
+          $0==b {inblk=1; while ((getline line < bf) > 0) print line; close(bf); next}
           $0==e {inblk=0; next}
           !inblk {print}
         ' "$dest" > "$dest.tmp" && mv "$dest.tmp" "$dest"
+        rm -f "$blockfile"
         echo "updated    ${dest#$TARGET/} (harness block)";;
     esac
   fi

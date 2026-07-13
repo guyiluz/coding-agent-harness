@@ -50,10 +50,16 @@ function Install-Marked([string]$SrcPath, [string]$DestPath) {
   } elseif ($Mode -eq 'merge') {
     Write-Host "skipped    $rel (harness block present)"
   } else {
-    # default or override: replace the existing harness block in-place
+    # default or override: replace the existing harness block in-place.
+    # Use a MatchEvaluator scriptblock so the replacement string is treated as a
+    # literal value — [regex]::Replace(string, string, string) interprets $1/$0/
+    # ${name} in the replacement, which corrupts block content containing those sequences.
     $existing = Get-Content $DestPath -Raw
     $pattern = [regex]::Escape($MarkBegin) + '(?s).*?' + [regex]::Escape($MarkEnd)
-    $updated = [regex]::Replace($existing, $pattern, $block.TrimEnd())
+    $literal  = $block.TrimEnd()
+    $updated  = [regex]::Replace($existing, $pattern, [System.Text.RegularExpressions.MatchEvaluator]{
+      param($_m) $literal
+    })
     Set-Content -Path $DestPath -Value $updated -NoNewline
     Add-Content -Path $DestPath -Value ''
     Write-Host "updated    $rel (harness block)"
