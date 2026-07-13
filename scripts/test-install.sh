@@ -75,5 +75,21 @@ t "both exits 0" 0 bash "$INSTALLER" --yes --tool both --target "$D"
 D=$(tmp)
 t "bad --tool rejected" 2 bash "$INSTALLER" --yes --tool vim --target "$D"
 
+# 10. marker-block rewrite: override rewrites harness block, preserves surrounding user content
+D=$(tmp)
+t "marker rewrite clean install exits 0" 0 bash "$INSTALLER" --yes --target "$D"
+# Seed user content after the end marker (outside harness block) before re-run
+printf '\nmy-custom-line\n' >> "$D/AGENTS.md"
+# Re-run with --override; install_marked should rewrite the harness block, preserve user content
+t "marker rewrite override exits 0" 0 bash "$INSTALLER" --yes --override --target "$D"
+# Assert harness block is still present (markers intact, original line survives)
+grep -q 'harness:begin' "$D/AGENTS.md" \
+  && { PASS=$((PASS+1)); echo "ok   marker rewrite restores harness block"; } \
+  || { FAIL=$((FAIL+1)); echo "FAIL marker rewrite restores harness block"; }
+# Assert user content outside markers is preserved
+grep -q '^my-custom-line$' "$D/AGENTS.md" \
+  && { PASS=$((PASS+1)); echo "ok   marker rewrite preserves user content outside block"; } \
+  || { FAIL=$((FAIL+1)); echo "FAIL marker rewrite preserves user content outside block"; }
+
 echo "----"; echo "pass=$PASS fail=$FAIL"
 [ "$FAIL" -eq 0 ]

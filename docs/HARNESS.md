@@ -20,7 +20,7 @@
 5. Human merges.
 
 Separate contexts for execution, review, and validation exist so silent failures surface
-as explicit REJECTED / FAILED / FLAGGED states instead of convincing hallucinations.
+as explicit REJECTED / FAIL / FLAGGED states instead of convincing hallucinations.
 
 ## Principles
 

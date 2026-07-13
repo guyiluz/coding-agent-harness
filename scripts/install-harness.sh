@@ -127,6 +127,16 @@ copy_entry() { # copy_entry <src_rel> <dest_rel>
   fi
 }
 
+# Remote pre-scan: abort before touching anything if manifest has directory entries.
+if [ "${FETCH_REMOTE:-0}" = "1" ]; then
+  while IFS='|' read -r src _dest; do
+    if [[ "$src" == */ ]]; then
+      echo "remote one-liner cannot install directory entries — git clone the repo and run scripts/install-harness.sh from the checkout" >&2
+      exit 1
+    fi
+  done < <(entries)
+fi
+
 # Conflict scan (default mode): abort if any destination exists.
 if [ "$MODE" = "default" ]; then
   conflicts=""
