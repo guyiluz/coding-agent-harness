@@ -28,4 +28,4 @@ Read `../AGENTS.md` first. Open only what your task needs — never bulk-read th
 
 - [decisions/](decisions/README.md) — durable decisions (ADRs)
 - [stories/](stories/README.md) — story packets and backlog
-- [templates/](templates/story.md) — story, decision, spec-intake, validation-report, high-risk packet
+- [templates/](templates/story.md) — story, decision, spec-intake, validation-report, area-doc, high-risk packet

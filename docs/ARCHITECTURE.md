@@ -5,11 +5,13 @@ The rules section applies everywhere.
 
 ## Project Map  <!-- fill on install -->
 
-Top-level domains/packages and one line each on responsibility.
+Top-level domains/packages, one line each on responsibility. The Doc column links the
+area's nested `AGENTS.md` (template: `templates/area-doc.md`) once it exists — this is
+how area docs stay reachable from the root map.
 
-| Path | Domain | Responsibility |
-|---|---|---|
-| _fill_ | | |
+| Path | Domain | Responsibility | Doc |
+|---|---|---|---|
+| _fill_ | | | `<path>/AGENTS.md` or — |
 
 ## Layering  <!-- fill on install -->
 

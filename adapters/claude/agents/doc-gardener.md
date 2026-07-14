@@ -13,6 +13,10 @@ Sweep:
 3. Golden principles (`docs/IMPROVEMENT_PROTOCOL.md`): duplicated helpers, boundary
    violations, oversized files, dead references in code comments.
 4. `AGENTS.md` >100 lines or containing detail that belongs in a deeper doc → finding.
+5. Area docs: for each area in the `docs/ARCHITECTURE.md` Project Map touched by the
+   current scope — missing its nested `AGENTS.md` despite substantial code (≥3 files or
+   ~150+ changed lines) → propose one from `docs/templates/area-doc.md`; existing area
+   `AGENTS.md` contradicted by the change → finding.
 
 Output:
 - Each finding → one line in `docs/HARNESS_BACKLOG.md` (severity, date, finding, fix).

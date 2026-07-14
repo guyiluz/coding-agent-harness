@@ -10,7 +10,7 @@ it isn't part of the harness.
 | Constitution (Claude) | `CLAUDE.md` harness block | same 7 gates, fenced by harness markers |
 | Scoped rules | `.cursor/rules/docs-discipline.mdc`, `stories.mdc` | glob-scoped doc/story discipline |
 | Subagents | `.cursor/agents/` or `.claude/agents/` | 5 roles per HARNESS.md; shared bodies |
-| Commands | `.cursor/commands/` or `.claude/commands/` | thin entry points: intake, plan, review, validate, garden |
+| Commands | `.cursor/commands/` or `.claude/commands/` | thin entry points: intake, plan, review, validate, garden, document |
 | Knowledge base | `docs/` | indexed by docs/README.md; progressive disclosure |
 | Templates | `docs/templates/` | story, decision, spec-intake, validation-report, high-risk packet |
 | Records | `docs/decisions/`, `docs/stories/` | durable decisions; story packets + backlog |
