@@ -1,0 +1,12 @@
+# harness template — extend per project
+node_modules/
+dist/
+build/
+coverage/
+*.lock
+package-lock.json
+*.min.*
+vendor/
+.venv/
+__pycache__/
+harness-backup-*/

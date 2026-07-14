@@ -1,0 +1,33 @@
+# coding-agent-harness install manifest
+# format: SOURCE -> DEST   (relative to template repo root / target root)
+# dirs end with /, copied recursively. AGENTS.md and CLAUDE.md are marker-managed.
+
+[core]
+AGENTS.md -> AGENTS.md
+docs/README.md -> docs/README.md
+docs/HARNESS.md -> docs/HARNESS.md
+docs/FEATURE_INTAKE.md -> docs/FEATURE_INTAKE.md
+docs/TEST_MATRIX.md -> docs/TEST_MATRIX.md
+docs/ARCHITECTURE.md -> docs/ARCHITECTURE.md
+docs/CONTEXT_RULES.md -> docs/CONTEXT_RULES.md
+docs/GLOSSARY.md -> docs/GLOSSARY.md
+docs/TOOL_REGISTRY.md -> docs/TOOL_REGISTRY.md
+docs/HARNESS_COMPONENTS.md -> docs/HARNESS_COMPONENTS.md
+docs/HARNESS_MATURITY.md -> docs/HARNESS_MATURITY.md
+docs/HARNESS_AUDIT.md -> docs/HARNESS_AUDIT.md
+docs/HARNESS_BACKLOG.md -> docs/HARNESS_BACKLOG.md
+docs/IMPROVEMENT_PROTOCOL.md -> docs/IMPROVEMENT_PROTOCOL.md
+docs/decisions/ -> docs/decisions/
+docs/stories/ -> docs/stories/
+docs/templates/ -> docs/templates/
+
+[cursor]
+adapters/cursor/rules/ -> .cursor/rules/
+adapters/cursor/agents/ -> .cursor/agents/
+adapters/cursor/commands/ -> .cursor/commands/
+adapters/cursor/.cursorignore -> .cursorignore
+
+[claude]
+adapters/claude/CLAUDE.md -> CLAUDE.md
+adapters/claude/agents/ -> .claude/agents/
+adapters/claude/commands/ -> .claude/commands/
