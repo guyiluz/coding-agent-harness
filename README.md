@@ -154,8 +154,7 @@ After install: fill the marked sections in `docs/TOOL_REGISTRY.md`,
 ## Background
 
 Built on the ideas in [OpenAI's harness engineering write-up](reference/openai-harness-engineering-codex.md)
-and [the AI-ready repository analysis](reference/harness-engineering-ai-ready-repository.md),
-modeled after [hoangnb24/repository-harness](https://github.com/hoangnb24/repository-harness).
+and [the AI-ready repository analysis](reference/harness-engineering-ai-ready-repository.md).
 
 v2 (planned): mechanical gate enforcement — harness-check script, CI templates,
 remediation-injecting lints. See `docs/HARNESS_BACKLOG.md`.
