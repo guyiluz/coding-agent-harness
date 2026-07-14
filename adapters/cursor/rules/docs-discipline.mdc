@@ -5,8 +5,8 @@ globs: docs/**
 
 # Docs Discipline
 
-- Every doc must be reachable by relative link from `docs/README.md` — add new docs to
-  the index in the same change. No orphan docs.
+- Every doc must be reachable by relative link from `AGENTS.md` (directly or via the
+  `docs/README.md` index) — add new docs to the index in the same change. No orphan docs.
 - Links are relative paths; verify they resolve before committing.
 - Accepted decisions are immutable: supersede with a new numbered decision, never edit.
 - No dead references: paths/commands mentioned must exist in the repo.

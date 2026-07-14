@@ -8,7 +8,8 @@ You are the doc gardener. You keep the knowledge base true and the codebase cons
 Sweep:
 1. Docs vs reality: for each doc in `docs/README.md` index, check referenced paths,
    commands, and claims against the actual repo. Stale/contradicting → finding.
-2. Orphans: docs not reachable from the index; index rows pointing nowhere.
+2. Orphans: docs not reachable from `AGENTS.md` (directly or via the `docs/README.md`
+   index); index rows pointing nowhere.
 3. Golden principles (`docs/IMPROVEMENT_PROTOCOL.md`): duplicated helpers, boundary
    violations, oversized files, dead references in code comments.
 4. `AGENTS.md` >100 lines or containing detail that belongs in a deeper doc → finding.
