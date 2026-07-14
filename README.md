@@ -87,7 +87,7 @@ validator report (PASS / FAIL / FLAGGED) → human merges. Agents never merge.
 - `docs/` — knowledge base: intake classification, test matrix, architecture boundaries,
   context rules, decisions, story packets, templates
 - **Cursor adapter** — strict `alwaysApply` constitution (7 gates), 5 subagents
-  (intake-planner, executor, reviewer, validator, doc-gardener), 5 slash commands,
+  (intake-planner, executor, reviewer, validator, doc-gardener), 6 slash commands,
   `.cursorignore`
 - **Claude Code adapter** — same agents/commands; constitution as a managed `CLAUDE.md`
   block

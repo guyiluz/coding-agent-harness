@@ -25,7 +25,7 @@ below. This file is a map — open linked docs only when your task needs them.
 | validator | run proofs, write validation report (FLAGGED if unprovable) |
 | doc-gardener | doc drift + golden-principle sweep (background) |
 
-Commands: `/intake`, `/plan`, `/review`, `/validate`, `/garden`.
+Commands: `/intake`, `/plan`, `/review`, `/validate`, `/garden`, `/document`.
 
 ## Where Things Are
 

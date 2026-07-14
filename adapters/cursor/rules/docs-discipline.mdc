@@ -7,6 +7,9 @@ globs: docs/**
 
 - Every doc must be reachable by relative link from `AGENTS.md` (directly or via the
   `docs/README.md` index) — add new docs to the index in the same change. No orphan docs.
+- Area docs are nested `AGENTS.md` files living in the area's folder (template:
+  `docs/templates/area-doc.md`, ≤60 lines). They are indexed via the Doc column of the
+  `docs/ARCHITECTURE.md` Project Map, which satisfies the reachability rule.
 - Links are relative paths; verify they resolve before committing.
 - Accepted decisions are immutable: supersede with a new numbered decision, never edit.
 - No dead references: paths/commands mentioned must exist in the repo.
