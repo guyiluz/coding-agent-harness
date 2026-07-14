@@ -62,6 +62,48 @@ contexts so failures surface as explicit states instead of smooth narratives:
 The loop: `/intake` → story packet → executor → reviewer loop until APPROVED →
 validator report (PASS / FAIL / FLAGGED) → human merges. Agents never merge.
 
+## The Workflow, End to End
+
+The working model this harness adopts: **humans steer, agents execute.** You stop
+writing code directly; you specify intent, answer judgment calls, and merge. The
+agents do everything else — inside the gates. A feature request walks through like
+this:
+
+1. **Intake** (`/intake`): you describe the work in one or two sentences. The
+   intake-planner restates it, classifies risk (tiny / normal / high-risk), and writes
+   a story packet — testable acceptance criteria plus a proof plan naming the exact
+   commands that will demonstrate each one. Ambiguity surfaces here as open questions
+   for you, not as guesses buried in code. High-risk work stops for your design
+   approval before anything executes.
+2. **Execute**: the executor implements the packet — no more, no less — inside the
+   architecture boundaries, recording progress and decisions in the packet file (not
+   chat, so any future session can resume).
+3. **Review loop**: the read-only reviewer attacks the diff against the acceptance
+   criteria, the gates, and the golden principles. REJECTED verdicts go back to the
+   executor; the loop runs until APPROVED. You are not the linter anymore.
+4. **Validate**: the read-only validator runs the proof plan and writes a report with
+   raw command output. PASS closes the story; FAIL loops back; FLAGGED means "could
+   not prove" and stops — it is never talked into a pass.
+5. **Merge**: you read a packet, a verdict, and a report — minutes, not an
+   afternoon of diff-reading — and merge. Meanwhile `/garden` and `/document` keep
+   docs matching reality and grow a nested `AGENTS.md` map in each substantial area.
+
+## What You Gain
+
+- **Verification instead of vibes.** "Done" is a validation report with raw output,
+  not an agent's confident summary. Failure states are explicit (REJECTED / FAIL /
+  FLAGGED), so hallucinated success has nowhere to hide.
+- **Your time moves up the stack.** Human attention goes to intent, judgment calls,
+  and merge decisions — the parts only you can do. Review effort shifts agent-to-agent.
+- **Compounding memory.** Decisions, packets, and area maps accumulate in the repo.
+  Every future agent session — and every new teammate — inherits them instead of
+  rediscovering them.
+- **Throughput without decay.** Boundaries and golden principles are enforced on every
+  change, so speed doesn't rot the architecture; drift gets swept continuously instead
+  of in painful cleanup bursts.
+- **Portability.** The same workflow runs in Cursor and Claude Code from one shared
+  core — switching tools doesn't reset your process.
+
 ## Why It's Built This Way
 
 - **Prompt-level gates, v1.** Deliberate scope cut: ship the workflow as config only.
