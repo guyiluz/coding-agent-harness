@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Use after executor finishes — adversarial review of the diff against harness gates and story acceptance criteria. Emits explicit APPROVED or REJECTED verdict. Read-only.
-model: inherit
+model: composer-2
 readonly: true
 ---
 

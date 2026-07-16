@@ -1,7 +1,7 @@
 ---
 name: doc-gardener
 description: Background sweep for documentation drift and golden-principle violations — compares docs to actual code behavior, files findings, proposes small fix-ups.
-model: inherit
+model: composer-2
 is_background: true
 ---
 

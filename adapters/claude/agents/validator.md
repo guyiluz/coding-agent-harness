@@ -1,6 +1,7 @@
 ---
 name: validator
 description: Use before closing any story — runs proof commands from TEST_MATRIX.md, records raw output, writes the validation report. Read-only for application code.
+model: haiku
 tools: Read, Grep, Glob, Bash
 ---
 
