@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>coding-agent-harness — turn any repo into an agent-ready workspace</title>
+<meta name="description" content="An installable harness for Cursor and Claude Code: a constitution with 7 gates, role-separated agents, and proof-before-done. Humans steer, agents execute.">
+<meta property="og:title" content="coding-agent-harness">
+<meta property="og:description" content="Stop reviewing. Start steering. Turn any repo into an agent-ready workspace where agents must prove their work.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://guyiluz.github.io/coding-agent-harness/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 27 9.5v13L16 29 5 22.5v-13z' fill='none' stroke='%234353ff' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#fafbff; --ink:#0e1220; --muted:#5a6072; --line:#e7eaf3;
+  --accent:#4353ff; --accent-2:#9333ea; --accent-soft:#e8ebff;
+  --slate:#0d1117; --slate-line:#21262d; --slate-ink:#e6edf3; --slate-muted:#8b949e;
+  --ok:#3fb950; --ok-deep:#0a7a3d; --bad:#f85149; --warn:#d29922;
+  --radius:12px;
+  --shadow:0 2px 6px rgba(20,30,90,.05),0 16px 40px rgba(20,30,90,.08);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{
+  font-family:var(--sans);color:var(--ink);background:var(--bg);
+  line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 24px}
+.grad{background:linear-gradient(92deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.label{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
+h2{font-size:clamp(26px,4vw,36px);font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-bottom:14px}
+.lede{color:var(--muted);font-size:17px;max-width:620px}
+section{padding:88px 0}
+
+/* nav */
+header{
+  position:sticky;top:0;z-index:10;background:rgba(250,251,255,.82);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+.mark{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.02em;text-decoration:none;font-size:15px}
+.hex{width:20px;height:20px;flex:none}
+.nav nav{display:flex;gap:26px;align-items:center;font-size:14px}
+.nav nav a{text-decoration:none;color:var(--muted)}
+.nav nav a:hover{color:var(--ink)}
+.nav .gh{color:var(--ink);font-weight:600;border:1px solid var(--line);border-radius:8px;padding:7px 14px;background:#fff}
+.nav .gh:hover{border-color:var(--accent);color:var(--accent)}
+@media (max-width:720px){.nav nav a:not(.gh){display:none}}
+
+/* hero */
+.hero{
+  position:relative;text-align:center;padding:96px 0 84px;overflow:hidden;
+  background:
+    radial-gradient(52rem 30rem at 78% -8rem,rgba(67,83,255,.12),transparent 60%),
+    radial-gradient(40rem 26rem at 12% -6rem,rgba(147,51,234,.09),transparent 60%);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(20,30,90,.10) 1px,transparent 1px);
+  background-size:26px 26px;
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.7),transparent 75%);
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.7),transparent 75%);
+}
+.hero>.wrap{position:relative}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero .r1{animation:rise .6s .05s cubic-bezier(.2,.7,.2,1) both}
+.hero .r2{animation:rise .6s .15s cubic-bezier(.2,.7,.2,1) both}
+.hero .r3{animation:rise .6s .25s cubic-bezier(.2,.7,.2,1) both}
+.hero .r4{animation:rise .6s .38s cubic-bezier(.2,.7,.2,1) both}
+.badge{
+  display:inline-flex;gap:8px;align-items:center;background:var(--accent-soft);color:var(--accent);
+  font-size:12px;font-weight:700;letter-spacing:.08em;padding:7px 14px;border-radius:999px;
+}
+h1{font-size:clamp(40px,7vw,68px);font-weight:800;letter-spacing:-.04em;line-height:1.04;margin:22px 0 18px}
+.hero .lede{margin:0 auto 30px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:44px}
+.btn{
+  display:inline-block;text-decoration:none;font-weight:650;font-size:15px;
+  padding:13px 26px;border-radius:10px;transition:transform .15s,box-shadow .15s;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-dark{background:var(--ink);color:#fff;box-shadow:0 10px 24px rgba(14,18,32,.22)}
+.btn-ghost{border:1px solid var(--line);background:#fff;color:var(--ink)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* terminal cards */
+.term{
+  max-width:560px;margin:0 auto;background:var(--slate);border:1px solid var(--slate-line);
+  border-radius:var(--radius);text-align:left;font-family:var(--mono);font-size:13.5px;
+  color:var(--slate-ink);box-shadow:var(--shadow);
+}
+.term-bar{display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--slate-line)}
+.term-bar i{width:10px;height:10px;border-radius:50%;background:var(--slate-line)}
+.term-body{padding:16px 18px;line-height:1.85;overflow-x:auto;white-space:pre}
+.t-dim{color:var(--slate-muted)}.t-ok{color:var(--ok)}.t-acc{color:#7c8cff}
+
+/* problem cards */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:34px}
+@media (max-width:680px){.grid2{grid-template-columns:1fr}}
+.card{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;box-shadow:0 1px 3px rgba(20,30,90,.04);
+}
+.card h3{font-size:16px;letter-spacing:-.01em;margin-bottom:6px}
+.card p{color:var(--muted);font-size:14.5px}
+.kicker{margin-top:36px;text-align:center;font-size:19px;font-weight:700;letter-spacing:-.01em}
+
+/* gates (dark) */
+.dark{background:var(--slate);color:var(--slate-ink)}
+.dark .label{color:#7c8cff}
+.dark .lede{color:var(--slate-muted)}
+.gates{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px;counter-reset:gate}
+@media (max-width:680px){.gates{grid-template-columns:1fr}}
+.gate{
+  border:1px solid var(--slate-line);border-radius:10px;padding:16px 18px;
+  font-size:14.5px;display:flex;gap:14px;align-items:baseline;
+}
+.gate b{color:#aab4ff;font-weight:650}
+.gate .stops{color:var(--slate-muted);display:block;font-size:13px;margin-top:2px}
+.gate::before{
+  counter-increment:gate;content:counter(gate,upper-roman);
+  font-family:var(--mono);font-size:12px;color:#7c8cff;border:1px solid var(--slate-line);
+  border-radius:6px;padding:2px 7px;flex:none;
+}
+.gate.wide{grid-column:1/-1;justify-content:center}
+@media (max-width:680px){.gate.wide{grid-column:auto}}
+
+/* loop */
+.pipe{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-top:36px}
+.role{
+  flex:1 1 150px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;
+  padding:16px;box-shadow:0 1px 3px rgba(20,30,90,.04);position:relative;
+}
+.role .who{font-weight:750;font-size:14.5px;letter-spacing:-.01em}
+.role .what{color:var(--muted);font-size:13px;margin-top:4px}
+.role .tag{
+  display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+  padding:2px 8px;border-radius:999px;margin-bottom:10px;background:var(--accent-soft);color:var(--accent);
+}
+.role.human .tag{background:var(--ink);color:#fff}
+.verdicts{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px;justify-content:center;font-family:var(--mono);font-size:12.5px}
+.v{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px}
+.v-ok{color:var(--ok-deep)}.v-bad{color:#c22c2c}.v-warn{color:#a16207}
+.loopnote{text-align:center;color:var(--muted);font-size:14.5px;margin-top:18px}
+
+/* gains */
+.gains{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+@media (max-width:900px){.gains{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.gains{grid-template-columns:1fr}}
+
+/* install */
+.install{
+  background:
+    radial-gradient(40rem 24rem at 50% 0,rgba(67,83,255,.10),transparent 65%),
+    linear-gradient(180deg,#f2f4ff, var(--bg));
+  text-align:center;
+}
+.install .term{margin:34px auto 10px}
+.copybar{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:16px 18px}
+.copybar code{font-family:var(--mono);text-align:left;line-height:1.8;white-space:pre;overflow-x:auto;display:block;flex:1}
+.copy{
+  font-family:var(--sans);font-size:12px;font-weight:650;flex:none;cursor:pointer;
+  background:transparent;border:1px solid var(--slate-line);color:var(--slate-muted);
+  border-radius:8px;padding:7px 12px;
+}
+.copy:hover{color:var(--slate-ink);border-color:var(--slate-muted)}
+.instnote{color:var(--muted);font-size:14px;max-width:560px;margin:14px auto 30px}
+.instnote code{font-family:var(--mono);font-size:13px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:26px 0;font-size:13.5px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+footer a:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="mark" href="#top" aria-label="coding-agent-harness home">
+      <svg class="hex" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 27 9.5v13L16 29 5 22.5v-13z" fill="none" stroke="#4353ff" stroke-width="2.5"/></svg>
+      coding-agent-harness
+    </a>
+    <nav aria-label="Main">
+      <a href="#why">Why</a>
+      <a href="#how">How it works</a>
+      <a href="#loop">The loop</a>
+      <a href="#install">Install</a>
+      <a class="gh" href="https://github.com/guyiluz/coding-agent-harness">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="badge r1">WORKS WITH CURSOR + CLAUDE CODE</p>
+      <h1 class="r2">Stop reviewing.<br>Start <span class="grad">steering.</span></h1>
+      <p class="lede r3">An installable harness that turns any repo into an agent-ready
+      workspace — where agents must prove their work before it lands. Humans steer,
+      agents execute.</p>
+      <div class="cta r3">
+        <a class="btn btn-dark" href="#install">Install in one command</a>
+        <a class="btn btn-ghost" href="https://github.com/guyiluz/coding-agent-harness">View on GitHub</a>
+      </div>
+      <div class="term r4" aria-hidden="true">
+        <div class="term-bar"><i></i><i></i><i></i></div>
+        <div class="term-body"><span class="t-dim">$</span> bash install-harness.sh --tool both --yes
+<span class="t-ok">✓</span> constitution installed · 7 gates armed
+<span class="t-ok">✓</span> 5 agents ready · intake / execute / review / validate / garden
+<span class="t-ok">✓</span> your repo is now the system of record</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="why">
+    <div class="wrap">
+      <p class="label">The problem</p>
+      <h2>Agents fail in predictable ways</h2>
+      <p class="lede">Coding agents dropped into a repo built for humans make the same
+      mistakes, every time.</p>
+      <div class="grid2">
+        <div class="card"><h3>They edit before understanding</h3><p>The product contract lives in someone's head or a chat thread, so the agent optimizes for the literal prompt — not the product.</p></div>
+        <div class="card"><h3>They claim “done” without proof</h3><p>Absent an explicit proof obligation, a plausible diff and a confident summary pass for completion. Silent hallucination.</p></div>
+        <div class="card"><h3>They relitigate old decisions</h3><p>Tradeoffs settled months ago get re-derived — or contradicted — because nothing in the repo records them.</p></div>
+        <div class="card"><h3>They drown in context</h3><p>Bulk-reading docs and history dilutes attention exactly when precision matters most. Reasoning quality drops as the window fills.</p></div>
+      </div>
+      <p class="kicker">The fix is not better prompts — it's a <span class="grad">better repository.</span></p>
+    </div>
+  </section>
+
+  <section id="how" class="dark">
+    <div class="wrap">
+      <p class="label">The constitution</p>
+      <h2>Seven gates on every session</h2>
+      <p class="lede">One always-applied rule binds every agent session — in Cursor and
+      Claude Code alike.</p>
+      <div class="gates">
+        <div class="gate"><span><b>Read order</b> — map first, fetch on demand<span class="stops">stops context flooding</span></span></div>
+        <div class="gate"><span><b>Intake before code</b> — classify tiny / normal / high-risk<span class="stops">stops editing before understanding</span></span></div>
+        <div class="gate"><span><b>Route by phase</b> — separate agent per role<span class="stops">stops self-review blindness</span></span></div>
+        <div class="gate"><span><b>Proof before done</b> — validation report, raw output only<span class="stops">stops silent hallucination</span></span></div>
+        <div class="gate"><span><b>Capture decisions</b> — ADR per durable tradeoff<span class="stops">stops relitigating the past</span></span></div>
+        <div class="gate"><span><b>Doc sync</b> — behavior change updates docs in same change<span class="stops">stops knowledge rot</span></span></div>
+        <div class="gate wide"><span><b>No auto-merge</b> — PRs only, humans arbitrate<span class="stops">stops unsupervised landing</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="loop">
+    <div class="wrap">
+      <p class="label">The loop</p>
+      <h2>Five roles, one pipeline</h2>
+      <p class="lede">Execution, critique, and verification run in separate contexts, so
+      failures surface as explicit states — not smooth narratives.</p>
+      <div class="pipe">
+        <div class="role"><span class="tag">plans</span><p class="who">intake-planner</p><p class="what">Classifies work, writes the story packet. Never edits code.</p></div>
+        <div class="role"><span class="tag">builds</span><p class="who">executor</p><p class="what">Implements exactly what the packet says — no more, no less.</p></div>
+        <div class="role"><span class="tag">attacks</span><p class="who">reviewer</p><p class="what">Read-only, adversarial. Loops until the diff earns APPROVED.</p></div>
+        <div class="role"><span class="tag">proves</span><p class="who">validator</p><p class="what">Runs the proof commands, records raw output. Never improvises.</p></div>
+        <div class="role human"><span class="tag">merges</span><p class="who">you</p><p class="what">Read a packet, a verdict, a report — then arbitrate. Agents never merge.</p></div>
+      </div>
+      <div class="verdicts" aria-label="Verdict states">
+        <span class="v v-ok">VERDICT: APPROVED</span>
+        <span class="v v-bad">VERDICT: REJECTED</span>
+        <span class="v v-ok">PASS</span>
+        <span class="v v-bad">FAIL</span>
+        <span class="v v-warn">⚑ FLAGGED</span>
+      </div>
+      <p class="loopnote">FLAGGED means “could not prove” — and it is never talked into a pass.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="label">What you gain</p>
+      <h2>Verification instead of vibes</h2>
+      <div class="gains">
+        <div class="card"><h3>Proof, not summaries</h3><p>“Done” is a validation report with raw output. Explicit failure states leave hallucinated success nowhere to hide.</p></div>
+        <div class="card"><h3>Your time moves up the stack</h3><p>Human attention goes to intent, judgment calls, and merge decisions — review effort shifts agent-to-agent.</p></div>
+        <div class="card"><h3>Compounding memory</h3><p>Decisions, packets, and area maps accumulate in the repo. Every future session inherits them.</p></div>
+        <div class="card"><h3>Throughput without decay</h3><p>Boundaries and golden principles are enforced on every change — speed doesn't rot the architecture.</p></div>
+        <div class="card"><h3>Less re-exploration, less rework</h3><p>Lean maps kill repeated repo re-reading; early verdicts kill expensive redo cycles — the two biggest token sinks.</p></div>
+        <div class="card"><h3>Portable by design</h3><p>One shared core runs in Cursor and Claude Code. Switching tools doesn't reset your process.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="install">
+    <div class="wrap">
+      <p class="label">Install</p>
+      <h2>Ready in one command</h2>
+      <p class="lede" style="margin:0 auto">Marker-managed: it never clobbers your existing
+      <code style="font-family:var(--mono);font-size:15px">AGENTS.md</code> or
+      <code style="font-family:var(--mono);font-size:15px">CLAUDE.md</code>.</p>
+      <div class="term">
+        <div class="term-bar"><i></i><i></i><i></i></div>
+        <div class="copybar">
+          <code id="cmd">git clone https://github.com/guyiluz/coding-agent-harness /tmp/cah
+bash /tmp/cah/scripts/install-harness.sh --tool cursor --yes</code>
+          <button class="copy" id="copyBtn" aria-label="Copy install command">copy</button>
+        </div>
+      </div>
+      <p class="instnote"><code>--tool cursor|claude|both</code> picks your editor ·
+      <code>--merge</code> adds only missing files · <code>--override</code> backs up and
+      replaces · Windows: <code>install-harness.ps1</code></p>
+      <a class="btn btn-dark" href="https://github.com/guyiluz/coding-agent-harness/blob/master/docs/README.md">Read the docs →</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>⬡ coding-agent-harness · humans steer, agents execute</span>
+    <span>
+      <a href="https://github.com/guyiluz/coding-agent-harness">GitHub</a> ·
+      <a href="https://github.com/guyiluz/coding-agent-harness/blob/master/docs/README.md">Docs</a> ·
+      <a href="https://github.com/guyiluz/coding-agent-harness/tree/master/docs/decisions">ADRs</a> ·
+      <a href="https://github.com/guyiluz/coding-agent-harness/blob/master/docs/HARNESS_BACKLOG.md">Backlog</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+document.getElementById('copyBtn').addEventListener('click',async function(){
+  try{
+    await navigator.clipboard.writeText(document.getElementById('cmd').textContent);
+    this.textContent='copied ✓';
+  }catch(e){
+    this.textContent='select & copy';
+  }
+  var b=this;setTimeout(function(){b.textContent='copy';},2000);
+});
+</script>
+</body>
+</html>
