@@ -62,7 +62,7 @@ unreliable agent output.
    `--tool cursor|claude|both`; marker-managed (never clobbers existing
    `AGENTS.md`/`CLAUDE.md`); PowerShell installer for Windows. Secondary CTA
    "Read the docs →" (repo home page).
-8. **Footer** — license note, links: GitHub · Docs.
+8. **Footer** — tagline, links: GitHub · Docs.
 
 ## Behavior / Interactivity
 
