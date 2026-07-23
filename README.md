@@ -144,7 +144,7 @@ From your project directory (local clone):
 
 ```bash
 git clone https://github.com/<owner>/coding-agent-harness /tmp/cah
-bash /tmp/cah/scripts/install-harness.sh --tool cursor --yes
+bash /tmp/cah/scripts/install-harness.sh --tool both --merge --yes
 ```
 
 Existing harness files? `--merge` adds only missing files; `--override` backs up and
