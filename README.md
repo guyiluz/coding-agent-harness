@@ -6,6 +6,8 @@ for **Cursor** and **Claude Code**.
 The app is what users touch. The harness is what agents touch: where to start, how work
 is classified, what proof "done" requires, and which decisions future agents inherit.
 
+**Site:** <https://guyiluz.github.io/coding-agent-harness/>
+
 ## Why This Exists
 
 Coding agents fail in predictable ways when dropped into a repo built for humans:
