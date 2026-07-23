@@ -61,9 +61,8 @@ unreliable agent output.
    /tmp/cah/scripts/install-harness.sh --tool cursor --yes`; copy button; notes:
    `--tool cursor|claude|both`; marker-managed (never clobbers existing
    `AGENTS.md`/`CLAUDE.md`); PowerShell installer for Windows. Secondary CTA
-   "Read the docs →" (GitHub blob link to `docs/README.md`).
-8. **Footer** — license note, links: GitHub · Docs · ADRs (`docs/decisions`) ·
-   Backlog (`docs/HARNESS_BACKLOG.md`).
+   "Read the docs →" (repo home page).
+8. **Footer** — license note, links: GitHub · Docs.
 
 ## Behavior / Interactivity
 
@@ -87,8 +86,7 @@ toggle, screenshots/video, custom domain, CI deploy workflow.
    requests to external hosts.
 2. All 8 sections present in the order above; install command matches README exactly;
    copy button copies it.
-3. All links resolve: GitHub repo URL, blob links to existing files
-   (`docs/README.md`, `docs/decisions/`, `docs/HARNESS_BACKLOG.md`).
+3. All links resolve: GitHub repo URL, blob links to existing files (`docs/README.md`).
 4. Page is readable and unbroken at 375px and 1440px widths.
 5. README gains a link to the published site URL
    (`https://guyiluz.github.io/coding-agent-harness/`).
