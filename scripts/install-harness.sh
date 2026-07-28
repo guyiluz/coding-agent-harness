@@ -193,4 +193,39 @@ while IFS='|' read -r src dest; do
   copy_entry "$src" "$dest"
 done < <(entries)
 
+# Wire the commit-msg hook. Never silently: a hook the user does not know about is
+# worse than no hook.
+wire_hooks() {
+  local hook="$TARGET/.githooks/commit-msg" existing
+  [ -f "$hook" ] || return 0
+  chmod +x "$hook" "$TARGET/.githooks/arm" 2>/dev/null || true
+
+  if ! git -C "$TARGET" rev-parse --git-dir >/dev/null 2>&1; then
+    echo "note: $TARGET is not a git repo — commit-msg hook copied but not wired"
+    return 0
+  fi
+
+  git -C "$TARGET" config commit.template .gitmessage
+
+  if [ -f "$TARGET/.pre-commit-config.yaml" ]; then
+    echo "note: pre-commit detected — core.hooksPath NOT set (the two conflict)."
+    echo "      wire the hook through .pre-commit-config.yaml instead:"
+    echo "      docs/COMMIT_CONVENTION.md § Enforcement"
+    return 0
+  fi
+
+  existing="$(git -C "$TARGET" config --local --get core.hooksPath 2>/dev/null || true)"
+  if [ -n "$existing" ] && [ "$existing" != ".githooks" ]; then
+    echo "note: core.hooksPath already set to '$existing' — left alone."
+    echo "      chain or move .githooks/commit-msg yourself; see docs/COMMIT_CONVENTION.md"
+    return 0
+  fi
+
+  git -C "$TARGET" config core.hooksPath .githooks
+  echo "configured core.hooksPath=.githooks (fix-attribution enforced)"
+  echo "reminder: assign each story branch an arm before its first commit:"
+  echo "          .githooks/arm flip"
+}
+wire_hooks
+
 echo "Done. Next: fill docs/TOOL_REGISTRY.md and docs/ARCHITECTURE.md marked sections."

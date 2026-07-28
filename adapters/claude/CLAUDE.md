@@ -36,6 +36,12 @@ Stale doc discovered → flag to doc-gardener or fix in place.
 Deliver work as branches/PRs only. Never merge. Humans are the final arbiter.
 
 ## Always
+- Every repair commit names its origin: `fix:`/`hotfix:`/`revert:` carries a
+  `Fixes: <sha>` trailer pointing at the commit that introduced the defect, per
+  `docs/COMMIT_CONVENTION.md`. Untraceable → `Fixes: unknown`, and say why in the body.
+- Every story branch is assigned a measurement arm before its first commit —
+  `.githooks/arm flip`. Flip it, never choose it; the hook stamps `Arm:` from there.
+- Never bypass the hook with `--no-verify`.
 - State lives in packet files, not chat history (`docs/CONTEXT_RULES.md`).
 - Run only commands in `docs/TOOL_REGISTRY.md` plus safe read-only shell.
 - Respect `docs/ARCHITECTURE.md` boundaries; violations are REJECT reasons.

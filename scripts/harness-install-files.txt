@@ -11,6 +11,11 @@ docs/TEST_MATRIX.md -> docs/TEST_MATRIX.md
 docs/ARCHITECTURE.md -> docs/ARCHITECTURE.md
 docs/CONTEXT_RULES.md -> docs/CONTEXT_RULES.md
 docs/GLOSSARY.md -> docs/GLOSSARY.md
+docs/COMMIT_CONVENTION.md -> docs/COMMIT_CONVENTION.md
+.githooks/commit-msg -> .githooks/commit-msg
+.githooks/arm -> .githooks/arm
+.gitmessage -> .gitmessage
+scripts/defect-rate.sh -> scripts/defect-rate.sh
 docs/TOOL_REGISTRY.md -> docs/TOOL_REGISTRY.md
 docs/HARNESS_COMPONENTS.md -> docs/HARNESS_COMPONENTS.md
 docs/HARNESS_MATURITY.md -> docs/HARNESS_MATURITY.md

@@ -1,0 +1,49 @@
+#!/usr/bin/env sh
+# Assign the current branch to a measurement arm.
+#
+#   .githooks/arm            show this branch's arm
+#   .githooks/arm flip       assign at random (this is the one to use)
+#   .githooks/arm harness    force — only when the work genuinely cannot be done both ways
+#   .githooks/arm baseline   force
+#   .githooks/arm list       every assignment recorded in this clone
+#
+# The commit-msg hook stamps `Arm: <value>` onto every behaviour-changing commit on
+# the branch, so this runs once per story, not once per commit.
+#
+# Assign by coin flip, not by judgement. Choosing the arm by how risky the work feels
+# loads the hard stories onto one side and the comparison stops meaning anything.
+
+GITDIR=$(git rev-parse --git-dir 2>/dev/null) || { echo "not a git repo" >&2; exit 1; }
+STORE="$GITDIR/harness-arm"
+branch=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --abbrev-ref HEAD 2>/dev/null)
+
+current() { [ -f "$STORE" ] && awk -F= -v b="$branch" '$1==b{v=$2} END{print v}' "$STORE"; }
+
+record() {
+  touch "$STORE"
+  awk -F= -v b="$branch" '$1!=b' "$STORE" > "$STORE.tmp" && mv "$STORE.tmp" "$STORE"
+  printf '%s=%s\n' "$branch" "$1" >> "$STORE"
+  echo "$branch -> $1"
+}
+
+case "${1:-show}" in
+  show)
+    c=$(current)
+    if [ -n "$c" ]; then echo "$branch -> $c"
+    else echo "$branch -> (unassigned)   run: .githooks/arm flip"; fi
+    ;;
+  flip)
+    n=$(od -An -N1 -tu1 < /dev/urandom | tr -d ' \n')
+    if [ $((n % 2)) -eq 0 ]; then record harness; else record baseline; fi
+    ;;
+  harness|baseline|unassigned)
+    record "$1"
+    ;;
+  list)
+    [ -f "$STORE" ] && cat "$STORE" || echo "(nothing assigned yet)"
+    ;;
+  *)
+    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+    exit 1
+    ;;
+esac
