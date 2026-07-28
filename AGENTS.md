@@ -38,6 +38,7 @@ Commands: `/intake`, `/plan`, `/review`, `/validate`, `/garden`, `/document`.
 | Allowed commands | [docs/TOOL_REGISTRY.md](docs/TOOL_REGISTRY.md) |
 | Token discipline | [docs/CONTEXT_RULES.md](docs/CONTEXT_RULES.md) |
 | Terms | [docs/GLOSSARY.md](docs/GLOSSARY.md) |
+| Commit format | [docs/COMMIT_CONVENTION.md](docs/COMMIT_CONVENTION.md) |
 | Full docs index | [docs/README.md](docs/README.md) |
 | Story packets | [docs/stories/](docs/stories/README.md) |
 | Templates | docs/templates/ |
@@ -45,6 +46,9 @@ Commands: `/intake`, `/plan`, `/review`, `/validate`, `/garden`, `/document`.
 ## Hard Rules
 
 - Do NOT bulk-read `docs/` — progressive disclosure only.
+- New story branch → assign its measurement arm first: `.githooks/arm flip`.
+- Every `fix:`/`hotfix:`/`revert:` commit carries `Fixes: <sha>` naming the commit that
+  introduced the defect (`docs/COMMIT_CONVENTION.md`). Never `--no-verify`.
 - State goes in packet files, not chat history.
 - Missing tool/command → FLAG it (TOOL_REGISTRY.md rules); never improvise substitutes.
 <!-- harness:end -->

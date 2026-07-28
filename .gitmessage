@@ -1,0 +1,19 @@
+# <type>(<scope>): <subject>
+#   type:    feat | fix | refactor | perf | test | docs | chore | revert
+#   subject: imperative, no trailing period, keep the whole line under 72 chars
+#
+# Why this change — the diff already shows what changed.
+#
+#
+# --- trailers ---------------------------------------------------------------
+# Repair commits (fix/hotfix/revert) name the commit that introduced the defect.
+# Repeat the line for several origins. `unknown` only when truly untraceable.
+# Fixes: <sha>
+#
+# Behaviour-changing commits carry the measurement arm. Stamped automatically
+# once the branch is assigned — run `.githooks/arm flip` before the first commit.
+# Arm: harness | baseline | unassigned
+#
+# Find a defect's origin:
+#   git log -S'<the broken line>' -- <file>
+#   git blame -L <line>,<line> HEAD~1 -- <file>

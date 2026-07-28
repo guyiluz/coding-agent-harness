@@ -146,4 +146,32 @@ foreach ($e in $entries) {
   }
 }
 
+# Wire the commit-msg hook. Never silently: a hook the user does not know about is
+# worse than no hook.
+$hook = Join-Path $Target '.githooks/commit-msg'
+if (Test-Path $hook) {
+  git -C $Target rev-parse --git-dir *> $null
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host "note: $Target is not a git repo - commit-msg hook copied but not wired"
+  } else {
+    git -C $Target config commit.template .gitmessage
+    if (Test-Path (Join-Path $Target '.pre-commit-config.yaml')) {
+      Write-Host 'note: pre-commit detected - core.hooksPath NOT set (the two conflict).'
+      Write-Host '      wire the hook through .pre-commit-config.yaml instead:'
+      Write-Host '      docs/COMMIT_CONVENTION.md - Enforcement'
+    } else {
+      $existing = (git -C $Target config --local --get core.hooksPath 2>$null)
+      if ($existing -and $existing -ne '.githooks') {
+        Write-Host "note: core.hooksPath already set to '$existing' - left alone."
+        Write-Host '      chain or move .githooks/commit-msg yourself; see docs/COMMIT_CONVENTION.md'
+      } else {
+        git -C $Target config core.hooksPath .githooks
+        Write-Host 'configured core.hooksPath=.githooks (fix-attribution enforced)'
+        Write-Host 'reminder: assign each story branch an arm before its first commit:'
+        Write-Host '          .githooks/arm flip'
+      }
+    }
+  }
+}
+
 Write-Host 'Done. Next: fill docs/TOOL_REGISTRY.md and docs/ARCHITECTURE.md marked sections.'

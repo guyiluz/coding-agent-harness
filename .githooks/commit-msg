@@ -1,0 +1,158 @@
+#!/usr/bin/env sh
+# harness commit-msg hook — record what is needed to tell whether the harness works.
+#
+# Two trailers, two different questions:
+#
+#   Fixes: <sha>        which commit shipped the defect this one repairs
+#   Arm: harness        which workflow produced this commit
+#        baseline
+#
+# `Fixes:` alone records who failed but not who was treated — a trial that logs which
+# patients got sick without logging who got the drug. Both, or neither is worth having.
+#
+# `Arm:` is stamped automatically from the branch assignment (`.githooks/arm flip`), so
+# it costs one command per story rather than one line per commit.
+#
+# Bypass with `git commit --no-verify`. That is not attribution; it is a hole in the
+# dataset, and it is invisible afterwards except as a repair commit with no origin.
+
+MSG_FILE="$1"
+[ -n "$MSG_FILE" ] || exit 0
+
+GITDIR=$(git rev-parse --git-dir 2>/dev/null) || exit 0
+
+# Merges and in-flight rebases write their own messages — nothing to attribute.
+[ -f "$GITDIR/MERGE_HEAD" ] && exit 0
+[ -d "$GITDIR/rebase-merge" ] && exit 0
+[ -d "$GITDIR/rebase-apply" ] && exit 0
+
+subject=$(grep -v '^#' "$MSG_FILE" | grep -v '^[[:space:]]*$' | head -1)
+[ -n "$subject" ] || exit 0
+
+# fixup!/squash! inherit the target's message; it is checked on that commit.
+case "$subject" in
+  fixup!*|squash!*|amend!*) exit 0 ;;
+esac
+
+# `git revert` writes its own attribution line — accept it as-is.
+grep -qiE '^This reverts commit [0-9a-f]{7,40}' "$MSG_FILE" && exit 0
+
+is_repair() { echo "$subject" | grep -qiE '^(fix|hotfix|revert)(\([^)]*\))?!?:'; }
+changes_behaviour() { echo "$subject" | grep -qiE '^(feat|fix|hotfix|perf|refactor|revert)(\([^)]*\))?!?:'; }
+
+# ---------------------------------------------------------------- Fixes: attribution
+
+if is_repair; then
+  trailers=$(grep -iE '^Fixes:[[:space:]]*[^[:space:]]' "$MSG_FILE")
+
+  if [ -z "$trailers" ]; then
+    cat >&2 <<'EOF'
+
+  commit-msg: repair commit is missing its origin.
+
+  Add a trailer naming the commit that introduced the defect:
+
+      Fixes: a1b2c3d
+
+  Find it with:  git log -S'<the broken line>' -- <file>
+             or: git blame -L <line>,<line> HEAD~1 -- <file>
+
+  Genuinely untraceable (external regression, config drift, ancient code)?
+  Then say so explicitly:
+
+      Fixes: unknown
+
+EOF
+    exit 1
+  fi
+
+  refs=$(echo "$trailers" \
+    | sed -E 's/^[Ff][Ii][Xx][Ee][Ss]:[[:space:]]*//' \
+    | tr ',' '\n' | tr -d ' \t' | grep -v '^$')
+
+  bad=""
+  unknown=0
+  for r in $refs; do
+    case "$r" in
+      unknown|Unknown|UNKNOWN) unknown=1; continue ;;
+    esac
+    if ! echo "$r" | grep -qE '^[0-9a-fA-F]{7,40}$'; then
+      bad="$bad
+    $r  — not a commit sha"
+      continue
+    fi
+    if ! git cat-file -e "$r^{commit}" 2>/dev/null; then
+      bad="$bad
+    $r  — no such commit in this repo"
+    fi
+  done
+
+  if [ -n "$bad" ]; then
+    printf '\n  commit-msg: bad Fixes: reference.\n%s\n\n' "$bad" >&2
+    echo "  Use a full-or-abbreviated sha (>=7 chars) that exists here, or 'unknown'." >&2
+    echo >&2
+    exit 1
+  fi
+
+  [ "$unknown" -eq 1 ] && echo "  note: 'Fixes: unknown' recorded — keep these rare, they are dataset gaps." >&2
+fi
+
+# ---------------------------------------------------------------------- Arm: label
+
+changes_behaviour || exit 0
+
+arm=$(grep -iE '^Arm:[[:space:]]*[^[:space:]]' "$MSG_FILE" | head -1 \
+      | sed -E 's/^[Aa][Rr][Mm]:[[:space:]]*//' | tr -d ' \t')
+
+if [ -z "$arm" ]; then
+  branch=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --abbrev-ref HEAD 2>/dev/null)
+  arm=$(awk -F= -v b="$branch" '$1==b{v=$2} END{print v}' "$GITDIR/harness-arm" 2>/dev/null)
+
+  if [ -z "$arm" ]; then
+    cat >&2 <<EOF
+
+  commit-msg: branch '$branch' has no measurement arm.
+
+  Assign it once, by coin flip, before the first commit of the story:
+
+      .githooks/arm flip
+
+  Every commit on the branch is then stamped automatically. Choosing the arm
+  by hand defeats the comparison — the hard stories end up on one side.
+
+  Outside any story (3am hotfix, one-off)? Say so:
+
+      Arm: unassigned
+
+EOF
+    exit 1
+  fi
+
+  # Keep the trailer block contiguous — but never glue the trailer to the subject:
+  # with no blank line after line 1, git folds the whole thing into %s and leaves %b
+  # empty, which silently drops the commit from every query that reads the body.
+  body_lines=$(grep -v '^#' "$MSG_FILE" | grep -v '^[[:space:]]*$' | wc -l | tr -d ' ')
+  last=$(grep -v '^#' "$MSG_FILE" | grep -v '^[[:space:]]*$' | tail -1)
+  if [ "$body_lines" -gt 1 ] && echo "$last" | grep -qE '^(Fixes|Arm|Co-authored-by|Signed-off-by|Refs|Reviewed-by):[[:space:]]'; then
+    printf 'Arm: %s\n' "$arm" >> "$MSG_FILE"
+  else
+    printf '\nArm: %s\n' "$arm" >> "$MSG_FILE"
+  fi
+  echo "  note: stamped Arm: $arm (from branch '$branch')" >&2
+fi
+
+case "$arm" in
+  harness|baseline)
+    ;;
+  unassigned|Unassigned|UNASSIGNED)
+    echo "  note: 'Arm: unassigned' recorded — excluded from the comparison." >&2
+    ;;
+  *)
+    printf '\n  commit-msg: Arm: %s is not a valid arm.\n\n' "$arm" >&2
+    echo "  Use 'harness', 'baseline', or 'unassigned'." >&2
+    echo >&2
+    exit 1
+    ;;
+esac
+
+exit 0
