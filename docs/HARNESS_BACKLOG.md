@@ -10,7 +10,7 @@ Format: `- [severity] YYYY-MM-DD — finding — proposed fix — status`
 - [debt] 2026-07-11 — v1 gates are prompt-level only — v2: mechanical enforcement
   (harness-check script, CI gate, remediation-injecting lints) — planned
 - [debt] 2026-07-13 — install-harness.ps1 never executed (no pwsh on build host) — smoke-run on a pwsh machine — open
-- [nice] 2026-07-13 — RAW_BASE placeholder OWNER in install-harness.sh must be filled at publish time — open
+- [nice] 2026-07-13 — RAW_BASE placeholder OWNER in install-harness.sh must be filled at publish time — fixed 2026-08-01: set to `guyiluz`, and branch corrected `main` → `master` (the repo's actual default; `main` returned 404 on the manifest, so remote mode failed even with the owner filled in). Same `<owner>` placeholder also fixed in README.md and scripts/README.md
 
 ## Done
 

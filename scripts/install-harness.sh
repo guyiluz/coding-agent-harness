@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo
 if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/harness-install-files.txt" ]; then
   SRC_ROOT="$(dirname "$SCRIPT_DIR")"
 else
-  RAW_BASE="${HARNESS_RAW_BASE:-https://raw.githubusercontent.com/OWNER/coding-agent-harness/main}"
+  RAW_BASE="${HARNESS_RAW_BASE:-https://raw.githubusercontent.com/guyiluz/coding-agent-harness/master}"
   SRC_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/harness-src.XXXXXX")"
   echo "Fetching manifest from $RAW_BASE ..."
   mkdir -p "$SRC_ROOT/scripts"
