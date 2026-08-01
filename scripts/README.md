@@ -5,5 +5,14 @@
 - `harness-install-files.txt` — manifest, single source of truth for what gets installed.
 - `test-install.sh` — installer scenario tests (run from template repo root).
 
-Remote one-liner (after publish):
-`curl -fsSL https://raw.githubusercontent.com/<owner>/coding-agent-harness/main/scripts/install-harness.sh | bash -s -- --yes`
+Install from a clone (the supported path):
+
+```bash
+git clone https://github.com/guyiluz/coding-agent-harness /tmp/cah
+bash /tmp/cah/scripts/install-harness.sh --tool both --merge --yes
+```
+
+A `curl | bash` one-liner cannot do a full install: the manifest contains directory
+entries (`docs/decisions/`, `docs/templates/`, `.claude/agents/`, ...) and raw.githubusercontent
+serves single files only. The installer detects this up front and aborts before touching
+the target rather than installing a partial harness.

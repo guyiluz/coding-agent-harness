@@ -143,7 +143,7 @@ this:
 From your project directory (local clone):
 
 ```bash
-git clone https://github.com/<owner>/coding-agent-harness /tmp/cah
+git clone https://github.com/guyiluz/coding-agent-harness /tmp/cah
 bash /tmp/cah/scripts/install-harness.sh --tool both --merge --yes
 ```
 
